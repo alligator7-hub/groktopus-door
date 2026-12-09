@@ -9,6 +9,28 @@ book tiles, ETH ladder, ticket desk, activity log, and an original octopus with
 eight arms, one per real desk. Every number is a hand-labeled snapshot dated
 2026-09-02 PT. Nothing is a live feed. Nothing is for sale.
 
+No build step, no packages, and no environment variables.
+
+## Run locally
+Open `index.html`, or from the repo root:
+
+```sh
+python3 -m http.server 8080
+```
+
+Visit http://127.0.0.1:8080/ . Links in `404.html` use the Pages path
+`/groktopus-door/`, so they resolve on the published site.
+
+## Check
+```sh
+python3 scripts/check_site.py --stage _site
+```
+
+The check confirms the HTML is well-formed, local assets exist, the sitemap
+matches the canonical URL, and the page has no scripts. Pull requests run
+that command. `--stage` copies the published files into `_site` (gitignored)
+and checks the copy. The check reads only local files.
+
 ## Locks
 - No invented P&L, hit rate, Sharpe, volume, or equity curve.
 - No borrowed desk names from anyone's sales reel.
@@ -20,5 +42,7 @@ Edit the numbers and the date in `index.html` by hand. Keep the date label.
 If a number is not known, show `—`, not a guess.
 
 ## Deploy
-`.github/workflows/pages.yml` publishes the repo root to GitHub Pages on every
-push to `main` (Settings > Pages > Source: GitHub Actions).
+Pushing `main`, or dispatching the workflow, runs `.github/workflows/pages.yml`.
+It publishes the staged site files to GitHub Pages (Settings > Pages > Source:
+GitHub Actions). `.nojekyll` is included so Pages serves those files directly.
+Pull requests run the check and do not publish.
