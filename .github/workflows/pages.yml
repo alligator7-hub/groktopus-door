@@ -1,35 +1,51 @@
-name: Deploy door to GitHub Pages
+name: Check and deploy door
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
-  deploy:
+  check:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Smoke check
+        run: python3 scripts/check_site.py --stage _site
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         with:
           enablement: true
+      - name: Stage site files
+        run: python3 scripts/check_site.py --stage _site
       - name: Upload static site
-        uses: actions/upload-pages-artifact@v3
+        # v4+ drops dotfiles unless include-hidden-files is true. .nojekyll
+        # has to stay in the artifact so Pages serves the files directly.
+        uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
+          include-hidden-files: "true"
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

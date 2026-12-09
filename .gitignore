@@ -1,0 +1,17 @@
+# Output of scripts/check_site.py --stage
+_site/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# The site reads no env vars. Ignore a local file if one appears.
+.env
+.env.*
+!.env.example
